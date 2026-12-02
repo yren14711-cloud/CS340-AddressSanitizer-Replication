@@ -150,8 +150,24 @@ The audit checks:
 - Figure readability and local documentation references.
 - Python and shell script syntax.
 
-The Week 2 arithmetic check uses published overall means.
-Independent per-run verification requires its analyzer and raw logs.
+The Week 5 audit extends the original Week 2 arithmetic check
+to independently verify all 30 historical runtime measurements.
+
+The enhanced verification:
+
+- Parses the three original benchmark logs.
+- Checks batch, pair and configuration coverage.
+- Verifies workload parameters and recorded checksums.
+- Compares every measurement with the stored CSV.
+- Recomputes batch-level and overall means, sample standard
+  deviations, coefficients of variation and runtime slowdowns.
+- Checks the recomputed statistics against the published report.
+
+The verification uses existing measurements and does not rerun
+the benchmarks or modify historical experimental records.
+
+Matching checksums demonstrate consistency of the recorded
+checksum values, but do not establish complete program equivalence.
 
 The automated check does not prove historical execution provenance,
 full stdout equivalence, or complete visual correctness of figures.
