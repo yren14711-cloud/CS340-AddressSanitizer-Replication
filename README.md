@@ -279,3 +279,37 @@ Report drafting, member review and course submission
 are tracked separately from experiment integration.
 
 See the [final report key results](results/report/final_report_key_results.md) for a numerical evidence summary.
+
+## 14. Week 5: Final Repository Integration
+
+The final week focuses on experimental evidence verification,
+reproducibility and preparation of the repository submission.
+
+### Enhanced runtime verification
+
+The reproducibility audit now independently verifies all
+30 historical Week 2 runtime measurements, including:
+
+- Raw-log and CSV consistency.
+- Workload parameters and measurement coverage.
+- Recorded checksum consistency.
+- Batch-level and overall descriptive statistics.
+- Published runtime slowdown calculations.
+
+No new benchmark executions are required for this verification.
+
+### Final integration
+
+The repository submission deadline is December 8, 2026.
+
+- [Final integration plan and checklist](docs/FINAL_INTEGRATION.md)
+- [Reproducibility documentation](docs/REPRODUCIBILITY.md)
+- [Week 5 pre-integration audit](results/audit/week5_preintegration_report.txt)
+- [Final report preparation](docs/FINAL_REPORT_CHECKLIST.md)
+
+The pre-integration audit does not establish that all final
+member submissions have been reviewed or merged.
+
+A final verification will be performed on the integrated
+repository before the submission snapshot is tagged.
+

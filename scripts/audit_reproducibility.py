@@ -414,40 +414,205 @@ def check_cross_environment():
 
 def check_week2():
     base = ROOT / "results/performance"
+    raw = {}
 
-    required = [
-        "benchmark_runs_batch1.log",
-        "benchmark_runs_batch2.log",
-        "benchmark_runs_batch3.log",
-        "benchmark_summary.csv",
-        "performance_analysis.txt",
-    ]
+    # Independently parse the three historical measurement logs.
+    for batch in range(1, 4):
+        label = f"Batch {batch}"
+        path = base / f"benchmark_runs_batch{batch}.log"
+        check(path.is_file(), f"Missing log: {path}")
 
-    for name in required:
-        check((base / name).is_file(), f"Missing Week 2 file: {name}")
+        text = path.read_text()
 
-    text = (base / "performance_analysis.txt").read_text()
+        runs = list(re.finditer(
+            r"^---\s+(NATIVE|ASAN)\s+RUN\s+(\d+)\s+---[ \t]*$",
+            text,
+            re.MULTILINE
+        ))
 
-    check("31.19" in text, "Missing reported overall slowdown")
+        check(len(runs) == 10,
+              f"{label}: expected 10 measured runs")
 
-    base_mean = 0.809600
-    asan_mean = 1.062118
+        for i, match in enumerate(runs):
+            stop = runs[i + 1].start() if i + 1 < len(runs) else len(text)
+            block = text[match.end():stop]
 
-    slowdown = (asan_mean / base_mean - 1) * 100
+            variant = match.group(1)
+            pair = int(match.group(2))
+            key = (label, pair, variant)
+
+            check(key not in raw, f"Duplicate raw record: {key}")
+
+            fields = {}
+
+            for field in (
+                "workload",
+                "elements",
+                "passes",
+                "array_size_bytes",
+                "elapsed_seconds",
+                "checksum"
+            ):
+                values = re.findall(
+                    rf"^{field}=([^\r\n]+)$",
+                    block,
+                    re.MULTILINE
+                )
+
+                check(len(values) == 1,
+                      f"Missing or duplicate {field}: {key}")
+
+                fields[field] = values[0].strip()
+
+            check(fields["workload"] == "array_update",
+                  f"Unexpected workload: {key}")
+
+            check(fields["elements"] == "16777216",
+                  f"Unexpected element count: {key}")
+
+            check(fields["passes"] == "200",
+                  f"Unexpected pass count: {key}")
+
+            check(fields["array_size_bytes"] == "67108864",
+                  f"Unexpected array size: {key}")
+
+            elapsed = float(fields["elapsed_seconds"])
+            checksum = fields["checksum"]
+
+            check(math.isfinite(elapsed) and elapsed > 0,
+                  f"Invalid elapsed time: {key}")
+
+            check(checksum.isdigit(),
+                  f"Invalid checksum: {key}")
+
+            raw[key] = (elapsed, checksum)
+
+    expected = {
+        (f"Batch {batch}", pair, variant)
+        for batch in range(1, 4)
+        for pair in range(1, 6)
+        for variant in ("NATIVE", "ASAN")
+    }
+
+    check(set(raw) == expected,
+          "Incomplete Week 2 raw measurement matrix")
+
+    check(len(raw) == 30,
+          "Expected 30 historical measurements")
+
+    checksums = {value[1] for value in raw.values()}
+
+    check(len(checksums) == 1,
+          "Inconsistent Week 2 checksums")
+
+    passed("Week 2: all 30 raw measurements and checksums verified")
+
+    # Compare every original measurement against the stored CSV.
+    rows = read_csv(
+        "results/performance/benchmark_summary.csv"
+    )
+
+    check(len(rows) == 30,
+          "Expected 30 CSV records")
+
+    stored = {}
+
+    for row in rows:
+        key = (
+            row["batch"],
+            int(row["pair"]),
+            row["variant"]
+        )
+
+        check(key not in stored,
+              f"Duplicate CSV record: {key}")
+
+        stored[key] = (
+            float(row["elapsed_seconds"]),
+            row["checksum"]
+        )
+
+    check(set(stored) == expected,
+          "Incomplete Week 2 CSV measurement matrix")
+
+    for key in expected:
+        check(stored[key] == raw[key],
+              f"Raw-to-CSV mismatch: {key}")
+
+    passed("Week 2: all 30 CSV records match original logs")
+
+    # Recompute all published batch and overall statistics.
+    report = (base / "performance_analysis.txt").read_text()
+
+    check("Standard deviation: Sample SD" in report,
+          "Unexpected SD convention")
 
     check(
-        close(slowdown, 31.19, 0.01),
-        "Week 2 published mean arithmetic mismatch"
+        f"Unique checksum: {next(iter(checksums))}" in report,
+        "Published checksum mismatch"
     )
 
-    emit(f"Published overall slowdown: {slowdown:.4f}%")
+    groups = [
+        ("Batch 1", "Batch 1"),
+        ("Batch 2", "Batch 2"),
+        ("Batch 3", "Batch 3"),
+        ("ALL 15 RUNS PER GROUP", None)
+    ]
 
-    passed("Week 2 source files and published mean arithmetic")
+    for heading, batch in groups:
+        marker = f"===== {heading} ====="
 
-    warn(
-        "Week 2 per-run means, SDs and checksums require "
-        "the independent analyzer/raw-log review."
-    )
+        check(report.count(marker) == 1,
+              f"Missing or duplicate report section: {heading}")
+
+        section = report.split(marker, 1)[1].split("=====", 1)[0]
+        lines = {line.strip() for line in section.splitlines()}
+
+        means = {}
+
+        for variant in ("NATIVE", "ASAN"):
+            values = [
+                value[0]
+                for key, value in raw.items()
+                if key[2] == variant
+                and (batch is None or key[0] == batch)
+            ]
+
+            n = 15 if batch is None else 5
+
+            check(len(values) == n,
+                  f"Unexpected sample size: {heading} {variant}")
+
+            mean = statistics.mean(values)
+            sd = statistics.stdev(values)
+            cv = sd / mean * 100
+            means[variant] = mean
+
+            line = (
+                f"{variant}: Mean={mean:.6f}s, "
+                f"SD={sd:.6f}s, CV={cv:.2f}%"
+            )
+
+            check(line in lines,
+                  f"Published statistics mismatch: {heading} {variant}")
+
+            emit(f"{heading}: {line}")
+
+        slowdown = (
+            means["ASAN"] / means["NATIVE"] - 1
+        ) * 100
+
+        label = "Overall Overhead" if batch is None else "Overhead"
+
+        check(
+            f"{label}={slowdown:.2f}%" in lines,
+            f"Published slowdown mismatch: {heading}"
+        )
+
+        emit(f"{heading}: slowdown={slowdown:.4f}%")
+
+    passed("Week 2: batch and overall means, sample SDs, "
+           "CVs and slowdowns independently verified")
 
 
 def resolve_record_path(value):
