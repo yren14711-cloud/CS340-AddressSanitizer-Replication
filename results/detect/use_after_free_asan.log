@@ -1,27 +1,27 @@
 ### asan build: experiments/memory_errors/use_after_free.c
 ### command: ASAN_OPTIONS=detect_leaks=0 build/detect_use_after_free_asan
 =================================================================
-==7351==ERROR: AddressSanitizer: heap-use-after-free on address 0x502000000010 at pc 0x5c52dd965820 bp 0x7ffe47696a30 sp 0x7ffe47696a28
+==11409==ERROR: AddressSanitizer: heap-use-after-free on address 0x502000000010 at pc 0x58ff85caf820 bp 0x7ffcfdc4f360 sp 0x7ffcfdc4f358
 WRITE of size 1 at 0x502000000010 thread T0
-    #0 0x5c52dd96581f in main /workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/use_after_free.c:31:14
-    #1 0x7099f29531c9 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
-    #2 0x7099f295328a in __libc_start_main csu/../csu/libc-start.c:360:3
-    #3 0x5c52dd88c344 in _start (/workspaces/CS340-AddressSanitizer-Replication/build/detect_use_after_free_asan+0x2b344) (BuildId: 5697cef48983169e796662937d459956fe7f8897)
+    #0 0x58ff85caf81f in main /workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/use_after_free.c:31:14
+    #1 0x70a49764d1c9 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+    #2 0x70a49764d28a in __libc_start_main csu/../csu/libc-start.c:360:3
+    #3 0x58ff85bd6344 in _start (/workspaces/CS340-AddressSanitizer-Replication/build/detect_use_after_free_asan+0x2b344) (BuildId: 5697cef48983169e796662937d459956fe7f8897)
 
 0x502000000010 is located 0 bytes inside of 16-byte region [0x502000000010,0x502000000020)
 freed by thread T0 here:
-    #0 0x5c52dd926efa in free (/workspaces/CS340-AddressSanitizer-Replication/build/detect_use_after_free_asan+0xc5efa) (BuildId: 5697cef48983169e796662937d459956fe7f8897)
-    #1 0x5c52dd965794 in main /workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/use_after_free.c:29:5
-    #2 0x7099f29531c9 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
-    #3 0x7099f295328a in __libc_start_main csu/../csu/libc-start.c:360:3
-    #4 0x5c52dd88c344 in _start (/workspaces/CS340-AddressSanitizer-Replication/build/detect_use_after_free_asan+0x2b344) (BuildId: 5697cef48983169e796662937d459956fe7f8897)
+    #0 0x58ff85c70efa in free (/workspaces/CS340-AddressSanitizer-Replication/build/detect_use_after_free_asan+0xc5efa) (BuildId: 5697cef48983169e796662937d459956fe7f8897)
+    #1 0x58ff85caf794 in main /workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/use_after_free.c:29:5
+    #2 0x70a49764d1c9 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+    #3 0x70a49764d28a in __libc_start_main csu/../csu/libc-start.c:360:3
+    #4 0x58ff85bd6344 in _start (/workspaces/CS340-AddressSanitizer-Replication/build/detect_use_after_free_asan+0x2b344) (BuildId: 5697cef48983169e796662937d459956fe7f8897)
 
 previously allocated by thread T0 here:
-    #0 0x5c52dd927193 in malloc (/workspaces/CS340-AddressSanitizer-Replication/build/detect_use_after_free_asan+0xc6193) (BuildId: 5697cef48983169e796662937d459956fe7f8897)
-    #1 0x5c52dd965740 in main /workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/use_after_free.c:18:19
-    #2 0x7099f29531c9 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
-    #3 0x7099f295328a in __libc_start_main csu/../csu/libc-start.c:360:3
-    #4 0x5c52dd88c344 in _start (/workspaces/CS340-AddressSanitizer-Replication/build/detect_use_after_free_asan+0x2b344) (BuildId: 5697cef48983169e796662937d459956fe7f8897)
+    #0 0x58ff85c71193 in malloc (/workspaces/CS340-AddressSanitizer-Replication/build/detect_use_after_free_asan+0xc6193) (BuildId: 5697cef48983169e796662937d459956fe7f8897)
+    #1 0x58ff85caf740 in main /workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/use_after_free.c:18:19
+    #2 0x70a49764d1c9 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+    #3 0x70a49764d28a in __libc_start_main csu/../csu/libc-start.c:360:3
+    #4 0x58ff85bd6344 in _start (/workspaces/CS340-AddressSanitizer-Replication/build/detect_use_after_free_asan+0x2b344) (BuildId: 5697cef48983169e796662937d459956fe7f8897)
 
 SUMMARY: AddressSanitizer: heap-use-after-free /workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/use_after_free.c:31:14 in main
 Shadow bytes around the buggy address:
@@ -55,4 +55,4 @@ Shadow byte legend (one shadow byte represents 8 application bytes):
   ASan internal:           fe
   Left alloca redzone:     ca
   Right alloca redzone:    cb
-==7351==ABORTING
+==11409==ABORTING

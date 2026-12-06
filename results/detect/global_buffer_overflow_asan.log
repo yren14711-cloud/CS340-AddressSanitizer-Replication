@@ -1,27 +1,27 @@
 ### asan build: experiments/memory_errors/global_buffer_overflow.c
 ### command: ASAN_OPTIONS=detect_leaks=0 build/detect_global_buffer_overflow_asan
 =================================================================
-==7247==ERROR: AddressSanitizer: global-buffer-overflow on address 0x63a4d0dd6a70 at pc 0x63a4d04477d2 bp 0x7ffe9b58c180 sp 0x7ffe9b58c178
-WRITE of size 4 at 0x63a4d0dd6a70 thread T0
-    #0 0x63a4d04477d1 in main /workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/global_buffer_overflow.c:29:21
-    #1 0x7a7650c821c9 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
-    #2 0x7a7650c8228a in __libc_start_main csu/../csu/libc-start.c:360:3
-    #3 0x63a4d036e344 in _start (/workspaces/CS340-AddressSanitizer-Replication/build/detect_global_buffer_overflow_asan+0x2b344) (BuildId: e3e1b351b35b0db5bf1731f938580cf312381c0b)
+==11183==ERROR: AddressSanitizer: global-buffer-overflow on address 0x5fb837fc2a70 at pc 0x5fb8376337d2 bp 0x7ffd2aa70b40 sp 0x7ffd2aa70b38
+WRITE of size 4 at 0x5fb837fc2a70 thread T0
+    #0 0x5fb8376337d1 in main /workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/global_buffer_overflow.c:29:21
+    #1 0x71e5bc7051c9 in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+    #2 0x71e5bc70528a in __libc_start_main csu/../csu/libc-start.c:360:3
+    #3 0x5fb83755a344 in _start (/workspaces/CS340-AddressSanitizer-Replication/build/detect_global_buffer_overflow_asan+0x2b344) (BuildId: e3e1b351b35b0db5bf1731f938580cf312381c0b)
 
-0x63a4d0dd6a70 is located 0 bytes after global variable 'counters' defined in '/workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/global_buffer_overflow.c:15' (0x63a4d0dd6a60) of size 16
+0x5fb837fc2a70 is located 0 bytes after global variable 'counters' defined in '/workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/global_buffer_overflow.c:15' (0x5fb837fc2a60) of size 16
 SUMMARY: AddressSanitizer: global-buffer-overflow /workspaces/CS340-AddressSanitizer-Replication/experiments/memory_errors/global_buffer_overflow.c:29:21 in main
 Shadow bytes around the buggy address:
-  0x63a4d0dd6780: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x63a4d0dd6800: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x63a4d0dd6880: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x63a4d0dd6900: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x63a4d0dd6980: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-=>0x63a4d0dd6a00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00[f9]f9
-  0x63a4d0dd6a80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x63a4d0dd6b00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x63a4d0dd6b80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x63a4d0dd6c00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-  0x63a4d0dd6c80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x5fb837fc2780: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x5fb837fc2800: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x5fb837fc2880: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x5fb837fc2900: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x5fb837fc2980: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x5fb837fc2a00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00[f9]f9
+  0x5fb837fc2a80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x5fb837fc2b00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x5fb837fc2b80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x5fb837fc2c00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x5fb837fc2c80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
 Shadow byte legend (one shadow byte represents 8 application bytes):
   Addressable:           00
   Partially addressable: 01 02 03 04 05 06 07 
@@ -41,4 +41,4 @@ Shadow byte legend (one shadow byte represents 8 application bytes):
   ASan internal:           fe
   Left alloca redzone:     ca
   Right alloca redzone:    cb
-==7247==ABORTING
+==11183==ABORTING
